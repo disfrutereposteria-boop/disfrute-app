@@ -329,7 +329,7 @@ body{padding-bottom: env(safe-area-inset-bottom);}
     <button class="nav-tab" onclick="showPage('precios')">Precios</button>
     <button class="nav-tab" onclick="showPage('editor')">✏️ Editar</button>
     <button class="nav-tab" onclick="showPage('historial')">Historial</button>
-    <button class="nav-tab" onclick="showPage('orden')">📋 O. Servicio</button>
+    <button class="nav-tab" onclick="showPage('orden')">🧾 Factura</button>
     <button class="nav-tab" onclick="showPage('config')">⚙️ Config</button>
   </div>
 </nav>
@@ -387,7 +387,7 @@ body{padding-bottom: env(safe-area-inset-bottom);}
   <div class="fg" style="margin-bottom:13px"><label>Observaciones adicionales</label><textarea id="cli-obs" placeholder="Personalización, sabor, colores, decoración..."></textarea></div>
   <div class="btn-row">
     <button class="btn-p" onclick="verFactura()">📄 Ver Cotización</button>
-    <button class="btn-p" style="background:var(--dorado)" onclick="verOrdenServicio()">🧾 Orden de Servicio</button>
+    <button class="btn-p" style="background:var(--dorado)" onclick="verOrdenServicio()">🧾 Factura de Venta</button>
     <button class="btn-s" onclick="guardar()">💾 Guardar</button>
     <button class="btn-s" onclick="limpiar()">🗑 Limpiar</button>
   </div>
@@ -428,10 +428,10 @@ body{padding-bottom: env(safe-area-inset-bottom);}
 
 <!-- ORDEN DE SERVICIO -->
 <div id="page-orden" class="page">
-  <p class="page-title">📋 Orden de Servicio</p>
-  <p class="page-subtitle">Registre una orden de servicio confirmada para entregar al cliente</p>
+  <p class="page-title">🧾 Factura de Venta</p>
+  <p class="page-subtitle">Documento no fiscal — confirma el pedido y registra el pago del cliente</p>
   <div class="nota-card">
-    <b>Nota:</b> La Orden de Servicio confirma que el cliente realizó el anticipo y el pedido está en producción. Incluye número de orden, anticipo pagado y saldo pendiente.
+    <b>Nota:</b> La Factura de Venta (documento no fiscal) confirma que el cliente realizó el anticipo y el pedido está en producción. Incluye número de factura, anticipo pagado y saldo pendiente.
   </div>
 
   <div class="card">
@@ -447,7 +447,7 @@ body{padding-bottom: env(safe-area-inset-bottom);}
 
   <div class="card">
     <div class="sec-title">Productos de la orden</div>
-    <p style="font-size:11px;color:var(--gris);margin-bottom:10px">Usa los campos del Cotizador y luego abre la Orden de Servicio, o agrega productos directamente aquí.</p>
+    <p style="font-size:11px;color:var(--gris);margin-bottom:10px">Usa el botón <b>Importar desde Cotizador</b> para traer los datos automáticamente, o agrega productos manualmente aquí.</p>
     <div id="os-items-body">
       <div class="cvacio" id="os-items-vacio" style="padding:14px;font-size:11px">Sin productos — agrega filas abajo</div>
     </div>
@@ -480,7 +480,7 @@ body{padding-bottom: env(safe-area-inset-bottom);}
   <div class="fg" style="margin-bottom:13px"><label>Observaciones</label><textarea id="os-obs" placeholder="Personalización, sabor, decoración, instrucciones especiales..."></textarea></div>
 
   <div class="btn-row">
-    <button class="btn-p" onclick="verOrdenServicioDoc()">🧾 Ver Orden de Servicio</button>
+    <button class="btn-p" onclick="verOrdenServicioDoc()">🧾 Ver Factura de Venta</button>
     <button class="btn-s" onclick="importarDesdeCotizador()">📥 Importar desde Cotizador</button>
     <button class="btn-s" onclick="limpiarOS()">🗑 Limpiar</button>
   </div>
@@ -1085,7 +1085,7 @@ function verOrdenServicioDoc(){
   const sub=osItems.reduce((s,it)=>s+it.precio*it.cant,0)+osAdic.reduce((s,a)=>s+(a.val||0),0);
   const total=sub*(1-dc/100)+fl;
   const saldo=Math.max(0,total-ant);
-  const num='OS-'+Date.now().toString().slice(-6);
+  const num='FAC-'+Date.now().toString().slice(-6);
   const hoy=new Date().toLocaleDateString('es-CO');
   const redesLine=CFG.redes?`<br>${CFG.redes}`:'';
 
@@ -1108,7 +1108,8 @@ function verOrdenServicioDoc(){
         </div>
       </div>
       <div style="text-align:right;flex-shrink:0">
-        <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--vino);line-height:1">Orden de Servicio</div>
+        <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--vino);line-height:1">Factura de Venta</div>
+        <div style="font-size:8px;color:var(--gris);margin-top:2px;font-style:italic">Documento no fiscal</div>
         <div style="font-size:10px;color:var(--gris);margin-top:4px">${num}</div>
         <div style="font-size:10px;color:var(--gris)">${hoy}</div>
         <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:5px"><div class="inv-dot"></div><div class="inv-dot" style="opacity:.6"></div><div class="inv-dot" style="opacity:.3"></div></div>
@@ -1116,7 +1117,7 @@ function verOrdenServicioDoc(){
     </div>
 
     <div style="background:var(--vino);color:var(--crema);text-align:center;padding:7px;border-radius:8px;font-size:11px;font-weight:500;margin-bottom:12px;letter-spacing:0.06em">
-      ✅ PEDIDO CONFIRMADO — EN PRODUCCIÓN
+      ✅ PEDIDO CONFIRMADO — EN PRODUCCIÓN &nbsp;|&nbsp; DOCUMENTO NO FISCAL
     </div>
 
     <div class="inv-cli">
@@ -1174,7 +1175,7 @@ async function exportarOSJPG(){
     const canvas=await html2canvas(wrapper,{scale:2.5,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,width:660,windowWidth:660});
     document.body.removeChild(wrapper);
     const link=document.createElement('a');
-    link.download='orden-servicio-disfrute-'+new Date().toLocaleDateString('es-CO').replace(/\//g,'-')+'.jpg';
+    link.download='factura-venta-disfrute-'+new Date().toLocaleDateString('es-CO').replace(/\//g,'-')+'.jpg';
     link.href=canvas.toDataURL('image/jpeg',0.93); link.click();
     toast('✓ Imagen JPG lista');
   }catch(err){toast('Error al generar imagen'); console.error(err);}
